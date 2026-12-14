@@ -1,47 +1,50 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
-const API_URL = "http://localhost:3000/api/businesses"
+const API_URL = "http://localhost:3000/api/businesses";
 
 function isValidUrl(value) {
     if (!value) return false;
     try {
-        const url = new URL(vlaue);
-        return url.protocol === 'http:' || url.protocol === 'https:'
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:';
     } catch (error) {
-        console.error(error)
+        console.error(error);
         return false;
     }
 }
 
-function checkPhoneNumber() {
+function checkPhoneNumber(phone) {
     const digitOnly = String(phone || '').trim();
     if (!digitOnly) {
-        return 'Please Enter Phone Number'
+        return 'Please Enter Phone Number';
     }
     if (!/^\d+$/.test(digitOnly)) {
-        return 'Only enter Numbers'
+        return 'Only enter Numbers';
     }
     if (digitOnly.length < 7 || digitOnly.length > 15) {
-        return 'Phone Number should be between 7 and 15 numbers'
+        return 'Phone Number should be between 7 and 15 numbers';
     }
-    return ''
+    return '';
 }
 
 function validateForm(data) {
     const error = {};
-    if (!data.businessName) {
+    if (!data.businessName.trim()) {
         error.businessName = 'Please Enter Business Name';
     }
-    const phoneError = checkPhoneNumber(data.phone)
+    const phoneError = checkPhoneNumber(data.phone);
     if (phoneError) {
         error.phone = phoneError;
     }
     if (data.email && !/^\S+@\S+\.\S+$/.test(data.email)) {
-        error.email = 'Please Enter Email';
+        error.email = 'Please Enter valid Email';
     }
     if (data.website && !isValidUrl(data.website)) {
-        error.website = 'Please Enter Website';
+        error.website = 'Please Enter valid Website';
+    }
+    if (!data.contactPerson.trim()) {
+        error.contactPerson = 'Please Enter Contact Person';
     }
     if (!data.category) {
         error.category = 'Please Choose a Category';
@@ -49,13 +52,13 @@ function validateForm(data) {
     if (!data.township) {
         error.township = 'Please Choose a TownShip';
     }
-    if (data.status) {
-        error.status = 'Please Choose a Status'
+    if (!data.status) {
+        error.status = 'Please Choose a Status';
     }
     return error;
 }
 
-function businessForm() {
+function BusinessForm() {
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         businessName: '',
@@ -76,12 +79,12 @@ function businessForm() {
 
     function handleChange(e) {
         const { name, value } = e.target;
-        setFormData((b) => ({
-            ...b,
+        setFormData((prev) => ({
+            ...prev,
             [name]: value,
         }));
         if (error[name]) {
-            setError((error) => ({ ...error, [name]: '' }))
+            setError((prev) => ({ ...prev, [name]: '' }));
         }
     }
 
@@ -92,18 +95,19 @@ function businessForm() {
         const validationErrors = validateForm(formData);
         setError(validationErrors);
 
-        if (Object.keys(validationErrors) > 0) {
+        if (Object.keys(validationErrors).length > 0) {
             return;
         }
 
-        setIsSubmitting(true)
+        setIsSubmitting(true);
 
         try {
-            const res = fetch(API_URL, {
+            const res = await fetch(API_URL, {
                 method: 'POST',
                 body: JSON.stringify(formData),
                 headers: { 'Content-Type': 'application/json' }
             });
+
             if (!res.ok) {
                 const errorData = await res.json().catch(() => null);
                 const message = errorData?.message || errorData?.error || 'Request Fail';
@@ -111,14 +115,14 @@ function businessForm() {
             }
 
             navigate('/');
-        } catch (error) {
-            console.error(error);
-            setFormMessage(error.message || 'Failed to Submit the Business Details');
-        }
-        finally {
+        } catch (err) {
+            console.error(err);
+            setFormMessage(err.message || 'Failed to Submit the Business Details');
+        } finally {
             setIsSubmitting(false);
         }
     }
+
     return (
         <div className='container'>
             <h2>+Add New Business</h2>
@@ -127,7 +131,8 @@ function businessForm() {
             <form onSubmit={submitHandle}>
                 <div className='formGroup'>
                     <label htmlFor="businessName">Business Name</label>
-                    <input type="text"
+                    <input
+                        type="text"
                         id='businessName'
                         name='businessName'
                         value={formData.businessName}
@@ -138,7 +143,8 @@ function businessForm() {
 
                 <div className='formGroup'>
                     <label htmlFor="phone">Phone</label>
-                    <input type="text"
+                    <input
+                        type="text"
                         id='phone'
                         name='phone'
                         value={formData.phone}
@@ -149,7 +155,8 @@ function businessForm() {
 
                 <div className='formGroup'>
                     <label htmlFor="email">Email</label>
-                    <input type="email"
+                    <input
+                        type="email"
                         id='email'
                         name='email'
                         value={formData.email}
@@ -160,30 +167,36 @@ function businessForm() {
 
                 <div className='formGroup'>
                     <label htmlFor="website">Website</label>
-                    <input type="text"
+                    <input
+                        type="text"
                         id='website'
                         name='website'
                         value={formData.website}
-                        onChange={handleChange} />
+                        onChange={handleChange}
+                    />
                     {error.website && <span className='errorText'>{error.website}</span>}
                 </div>
 
                 <div className='formGroup'>
                     <label htmlFor='contactPerson'>Contact Person</label>
-                    <input type="text"
+                    <input
+                        type="text"
                         id='contactPerson'
                         name='contactPerson'
                         value={formData.contactPerson}
-                        onChange={handleChange} />
+                        onChange={handleChange}
+                    />
                     {error.contactPerson && <span className='errorText'>{error.contactPerson}</span>}
                 </div>
 
                 <div className='formGroup'>
                     <label htmlFor="township">TownShip</label>
-                    <select name="township"
+                    <select
+                        name="township"
                         id="township"
                         value={formData.township}
-                        onChange={handleChange}>
+                        onChange={handleChange}
+                    >
                         <option value="">Select TownShip</option>
                         <option value="ThuWanna">ThuWanna</option>
                         <option value="YayKyaw">YayKyaw</option>
@@ -193,12 +206,14 @@ function businessForm() {
                 </div>
 
                 <div className='formGroup'>
-                    <label htmlFor="Category">Category</label>
-                    <select name="category"
+                    <label htmlFor="category">Category</label>
+                    <select
+                        name="category"
                         id="category"
                         value={formData.category}
-                        onChange={handleChange}>
-                        <option value="">Select Categroy</option>
+                        onChange={handleChange}
+                    >
+                        <option value="">Select Category</option>
                         <option value="Restaurant">Restaurant</option>
                         <option value="Retail">Retail</option>
                         <option value="Service">Service</option>
@@ -211,17 +226,23 @@ function businessForm() {
                     <label>Status</label>
                     <div className='radio'>
                         <label>
-                            <input type="radio"
+                            <input
+                                type="radio"
                                 name='status'
-                                value={formData.status}
-                                onChange={handleChange} />
+                                value="active"
+                                checked={formData.status === 'active'}
+                                onChange={handleChange}
+                            />
                             Active
                         </label>
                         <label>
-                            <input type="radio"
+                            <input
+                                type="radio"
                                 name='status'
-                                value={formData.status}
-                                onChange={handleChange} />
+                                value="inactive"
+                                checked={formData.status === 'inactive'}
+                                onChange={handleChange}
+                            />
                             Inactive
                         </label>
                     </div>
@@ -235,7 +256,8 @@ function businessForm() {
                         id="address"
                         name="address"
                         value={formData.address}
-                        onChange={handleChange}/>
+                        onChange={handleChange}
+                    />
                 </div>
 
                 <div className="formGroup">
@@ -244,16 +266,17 @@ function businessForm() {
                         id="description"
                         name="description"
                         value={formData.description}
-                        onChange={handleChange}/>
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <button type='submmit' disabled={isSubmitting}>
-                    {isSubmitting ? 'Submitting' : 'Add a Business'}
+                <button type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? 'Submitting...' : 'Add a Business'}
                 </button>
+                <Link to="/">Cancel</Link>
             </form>
         </div>
     );
 }
 
-export default businessForm
-
+export default BusinessForm;

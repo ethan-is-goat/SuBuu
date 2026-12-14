@@ -1,5 +1,4 @@
-import { NavLink } from 'react-router-dom';
-import './Sidebar.css';
+import { Link } from 'react-router-dom';
 
 function Sidebar({ selectedId }) {
   return (
@@ -10,25 +9,24 @@ function Sidebar({ selectedId }) {
 
       <nav className="sidebarNav">
         <ul>
+
           <li>
-            <NavLink to="/" end>
+            <Link to="/dashboard" className='nav-link'>
+              Dashboard
+            </Link>
+          </li>
+
+          <li>
+            <Link to="/" className='nav-link'>
               All Businesses
-            </NavLink>
+            </Link>
           </li>
 
           <li>
-            <NavLink to="/add">
+            <Link to="/create" className='nav-link'>
               + Add New Business
-            </NavLink>
+            </Link>
           </li>
-
-          {selectedId && (
-            <li>
-              <NavLink to={`/edit/${selectedId}`}>
-                Edit Business
-              </NavLink>
-            </li>
-          )}
         </ul>
       </nav>
     </aside>
