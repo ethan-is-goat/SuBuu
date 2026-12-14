@@ -1,6 +1,8 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-function Sidebar({ selectedId }) {
+function Sidebar() {
+  const location = useLocation();
+
   return (
     <aside className="sidebar">
       <div className="sidebarHeader">
@@ -9,21 +11,20 @@ function Sidebar({ selectedId }) {
 
       <nav className="sidebarNav">
         <ul>
-
           <li>
-            <Link to="/dashboard" className='nav-link'>
+            <Link to="/dashboard" className={location.pathname === '/dashboard' ? 'nav-link active' : 'nav-link'}>
               Dashboard
             </Link>
           </li>
 
           <li>
-            <Link to="/" className='nav-link'>
+            <Link to="/businesses" className={location.pathname === '/businesses' ? 'nav-link active' : 'nav-link'}>
               All Businesses
             </Link>
           </li>
 
           <li>
-            <Link to="/create" className='nav-link'>
+            <Link to="/create" className={location.pathname === '/create' ? 'nav-link active' : 'nav-link'}>
               + Add New Business
             </Link>
           </li>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"; 
 import { useParams } from "react-router-dom";
-import "./BusinessDetail.css";
+import { Link } from 'react-router-dom';
 
 const API_URL = "http://localhost:3000/api/businesses";
 
@@ -10,7 +10,7 @@ function getSafeWebsiteUrl(website) {
   if (!trimmed) return null;
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
-export default function BusinessDetail() {
+ function BusinessDetail() {
     const { id }  = useParams();
     const [business, setBusiness] = useState(null);
     const [viewState, setViewState] = useState("loading"); 
@@ -61,7 +61,7 @@ export default function BusinessDetail() {
                 <div className="header-titles">
                     <h1>Business Detail</h1>
                     <div className="breadcrumbs">
-                        <link to="/businesses">Businesses</link> / <span>Details</span>
+                        <Link to="/businesses">Businesses</Link> / <span>Details</span>
                     </div>
 
                     <div className="card">
@@ -131,10 +131,10 @@ export default function BusinessDetail() {
 
                         <hr className="detail-divider" />
                         <div className="detail-actions">
-                            <link to="/business" className="btn btn-primary">Back</link>
+                            <Link to="/business" className="btn btn-primary">Back</Link>
                         </div>
                         <div className="detail-actions">
-                            <link to={`/business/${business._id}/edit`} className="btn btn-secondary">Edit</link>
+                            <Link to={`/business/${business._id}/edit`} className="btn btn-secondary">Edit</Link>
                         </div>
                     </div>
                 </div>
@@ -142,3 +142,5 @@ export default function BusinessDetail() {
         </div>
     );
 }
+
+export default BusinessDetail;
