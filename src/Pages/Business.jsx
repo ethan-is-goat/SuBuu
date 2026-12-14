@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from 'react-router-dom';
 
 const API_URL = "http://localhost:3000/api/businesses";
 
@@ -85,9 +86,9 @@ export default function Business() {
           <option value="inactive">Inactive</option>
         </select>
 
-        <a id="addBusinessBtn" href="businessform.html">
+        <Link id="addBusinessBtn" to="/create">
           + Add Business
-        </a>
+        </Link>
       </div>
 
       {viewState === "loading" && <p id="loadingMsg">Loading businesses...</p>}
@@ -159,10 +160,7 @@ export default function Business() {
                         href={`businessdetail.html?id=${encodeURIComponent(business._id)}`}>
                         View
                       </a>
-                      <a
-                        href={`businessedit.html?id=${encodeURIComponent(business._id)}`}>
-                        Edit
-                      </a>
+                      <Link to={`/edit/${business._id}`}>Edit</Link>
                       <button
                         type="button"
                         onClick={() => handleDelete(business._id)}>
@@ -171,7 +169,7 @@ export default function Business() {
                     </td>
                   </tr>
                 );
-              })}
+              })} 
             </tbody>
           </table>
         </div>
